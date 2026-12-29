@@ -15,7 +15,7 @@ A Flask web application that identifies 40 species of Indian medicinal plants fr
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install flask tensorflow numpy pillow
+pip install -r requirements.txt
 python app.py
 ```
 

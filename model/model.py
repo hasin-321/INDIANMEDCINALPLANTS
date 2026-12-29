@@ -5,7 +5,7 @@ from tensorflow.keras import layers, models
 from tensorflow.keras.optimizers import Adam
 
 # Set your dataset directory
-dataset_dir = r"C:\Users\ASUS\Downloads\Actualdataset\Medicinal plant dataset"
+dataset_dir = "path/to/dataset"
 
 # Image parameters
 IMG_HEIGHT = 150
