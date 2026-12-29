@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Medicinal Plant Identification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, rgba(45, 55, 72, 0.9), rgba(38, 45, 60, 0.9)), url('green_plant_hd.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 400px;
+      width: 90%;
+      padding: 40px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .container:hover {
+      transform: scale(1.05);
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #ffeb3b;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-size: 16px;
+      margin-bottom: 30px;
+      color: #f1f1f1;
+      font-weight: 300;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    input[type="file"] {
+      margin-bottom: 20px;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 2px solid #ffeb3b;
+      background: transparent;
+      color: #fff;
+      text-align: center;
+    }
+
+    input[type="file"]:hover {
+      background-color: rgba(255, 235, 59, 0.2);
+    }
+
+    button {
+      padding: 12px 24px;
+      background-color: #ffeb3b;
+      color: #333;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #ffcc00;
+    }
+
+    #imagePreview {
+      display: none;
+      margin-top: 30px;
+    }
+
+    #imagePreview img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    #resultText {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffeb3b;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    #resultText.hidden {
+      opacity: 0;
+    }
+
+    .btn-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .btn-container a {
+      text-decoration: none;
+      font-size: 18px;
+      color: #ffeb3b;
+      font-weight: 600;
+      padding: 10px;
+      border: 2px solid #ffeb3b;
+      border-radius: 6px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .btn-container a:hover {
+      background-color: #ffeb3b;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Identify Indian Medicinal Plants</h1>
+    <p>Upload an image of a medicinal plant, and we'll identify it for you!</p>
+    <form id="plantForm">
+      <input type="file" id="plantImage" accept="image/*" required>
+      <button type="submit">Identify Plant</button>
+    </form>
+
+    <div id="imagePreview">
+      <img id="uploadedImage" src="" alt="Uploaded Image">
+      <div id="resultText" class="hidden">Predicted Class: <span id="predictedClassName"></span></div>
+    </div>
+
+    <div class="btn-container">
+      <a href="#" id="resetButton">Reset</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('plantForm');
+    const resultText = document.getElementById('resultText');
+    const resetButton = document.getElementById('resetButton');
+    const imagePreview = document.getElementById('imagePreview');
+    const uploadedImage = document.getElementById('uploadedImage');
+    const predictedClassName = document.getElementById('predictedClassName');
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const fileInput = document.getElementById('plantImage');
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+
+        // Show the uploaded image
+        uploadedImage.src = URL.createObjectURL(file);
+        imagePreview.style.display = 'block';
+
+        // Prepare image data to send to the backend
+        const reader = new FileReader();
+        reader.onloadend = async function () {
+          const base64Image = reader.result.split(',')[1];
+
+          // Send the base64 image data to the backend
+          try {
+            const response = await fetch('http://localhost:5000/predict', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ image: base64Image })
+            });
+
+            const result = await response.json();
+
+            if (result.error) {
+              resultText.innerText = `Error: ${result.error}`;
+              resultText.classList.remove('hidden');
+            } else {
+              predictedClassName.innerText = result.class_name;
+              resultText.classList.remove('hidden');
+            }
+
+          } catch (error) {
+            alert('An error occurred while processing the image.');
+            console.error(error);
+          }
+        };
+
+        reader.readAsDataURL(file);
+      } else {
+        alert('Please upload an image!');
+      }
+    });
+
+    resetButton.addEventListener('click', () => {
+      document.getElementById('plantImage').value = '';
+      imagePreview.style.display = 'none';
+      resultText.classList.add('hidden');
+      uploadedImage.src = '';
+      predictedClassName.innerText = '';
+    });
+  </script>
+</body>
+</html>
